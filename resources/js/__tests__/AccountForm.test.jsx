@@ -56,6 +56,14 @@ const accountTypes = {
     credit_card: 'Credit Card',
 };
 
+// Simulate real typing rather than pasting: each keypress appends to the value
+// the controlled input currently displays, which is the sanitized value.
+const typeCharacterByCharacter = (input, text) => {
+    for (const character of text) {
+        fireEvent.change(input, { target: { value: input.value + character } });
+    }
+};
+
 describe('AccountForm', () => {
     it('Create: has no current-balance input and posts to /accounts', () => {
         const { container } = render(
@@ -78,6 +86,32 @@ describe('AccountForm', () => {
             opening_balance: '1000',
         });
         expect(__formStore.data).not.toHaveProperty('current_balance');
+    });
+
+    it('Create: preserves internal spaces in Account Name and Bank Name while typing', () => {
+        render(<AccountForm accountTypes={accountTypes} isEdit={false} />);
+
+        const codeInput = screen.getByPlaceholderText('e.g., SBI01, CASH');
+        const nameInput = screen.getByPlaceholderText('e.g., SBI Savings Account, Cash Wallet');
+        const bankNameInput = screen.getByPlaceholderText('e.g., State Bank of India');
+
+        typeCharacterByCharacter(codeInput, 'SBI 01');
+        typeCharacterByCharacter(nameInput, 'SBI Savings Account');
+        typeCharacterByCharacter(bankNameInput, 'State Bank of India');
+
+        // Account Code keeps its existing no-space behavior.
+        expect(codeInput.value).toBe('SBI01');
+        expect(nameInput.value).toBe('SBI Savings Account');
+        expect(bankNameInput.value).toBe('State Bank of India');
+
+        fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+        expect(post).toHaveBeenCalledTimes(1);
+        expect(__formStore.data).toMatchObject({
+            code: 'SBI01',
+            name: 'SBI Savings Account',
+            bank_name: 'State Bank of India',
+        });
     });
 
     it('Edit: shows a read-only current balance and puts to /accounts/<id>', () => {

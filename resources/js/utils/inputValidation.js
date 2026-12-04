@@ -4,9 +4,12 @@
  */
 
 /**
- * Sanitize text input to prevent XSS attacks
+ * Sanitize text input to prevent XSS attacks.
+ *
+ * `trim` defaults to true. Live inputs that allow multiword values (account and
+ * bank names) pass false so a trailing space survives until the next keystroke.
  */
-export const sanitizeText = (input, maxLength = null) => {
+export const sanitizeText = (input, maxLength = null, trim = true) => {
     if (!input) return '';
 
     let sanitized = String(input);
@@ -26,7 +29,9 @@ export const sanitizeText = (input, maxLength = null) => {
     // eslint-disable-next-line no-control-regex -- matching control characters is the point of this regex
     sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 
-    sanitized = sanitized.trim();
+    if (trim) {
+        sanitized = sanitized.trim();
+    }
 
     if (maxLength && sanitized.length > maxLength) {
         sanitized = sanitized.substring(0, maxLength);
