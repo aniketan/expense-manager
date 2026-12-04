@@ -40,9 +40,10 @@ export default function Form({ account = null, accountTypes, isEdit = false }) {
         }
     };
 
-    // Handle name with validation
+    // Handle name with validation. Keep whitespace while typing so spaces inside
+    // multiword names are not dropped before the next character arrives.
     const handleNameChange = (e) => {
-        const sanitized = sanitizeText(e.target.value, 100);
+        const sanitized = sanitizeText(e.target.value, 100, false);
         setData('name', sanitized);
 
         const validation = validateName(sanitized, 2, 100);
@@ -53,9 +54,9 @@ export default function Form({ account = null, accountTypes, isEdit = false }) {
         }
     };
 
-    // Handle bank name with sanitization
+    // Handle bank name with sanitization, preserving spaces for multiword names.
     const handleBankNameChange = (e) => {
-        const sanitized = sanitizeText(e.target.value, 100);
+        const sanitized = sanitizeText(e.target.value, 100, false);
         setData('bank_name', sanitized);
     };
 
